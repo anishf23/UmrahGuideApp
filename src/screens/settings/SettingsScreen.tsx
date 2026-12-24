@@ -1,30 +1,58 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  Alert,
+  Modal,
   Pressable,
   ScrollView,
+  Share,
   StatusBar,
   StyleSheet,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText } from '../../components';
+import { AppIcon, AppText } from '../../components';
 import { RADIUS, SHADOWS } from '../../constants/layout';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { ThemeMode } from '../../theme';
 import { hp, RFValue, wp } from '../../utils/responsive';
 
 interface SettingsScreenProps {
-  onPreviewSplash: () => void;
-  onReplayOnboarding: () => void;
+  onPreviewSplash?: () => void;
+  onReplayOnboarding?: () => void;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({
-  onPreviewSplash,
-  onReplayOnboarding,
-}) => {
+type LegalModalType = 'privacy' | 'terms' | null;
+
+const THEME_MODES: ReadonlyArray<{
+  key: ThemeMode;
+  labelKey: 'common.lightMode' | 'common.darkMode' | 'common.systemMode';
+}> = [
+  { key: 'light', labelKey: 'common.lightMode' },
+  { key: 'dark', labelKey: 'common.darkMode' },
+  { key: 'system', labelKey: 'common.systemMode' },
+];
+
+export const SettingsScreen: React.FC<SettingsScreenProps> = () => {
   const insets = useSafeAreaInsets();
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors, isDark, mode, setMode } = useTheme();
   const { language, languages, isRTL, setLanguage, t } = useLanguage();
+  const [legalModal, setLegalModal] = useState<LegalModalType>(null);
+
+  const handleShareApp = async () => {
+    try {
+      await Share.share({
+        title: t('common.appName'),
+        message: t('settings.shareMessage'),
+      });
+    } catch {
+      // Ignore share cancellation/error
+    }
+  };
+
+  const handleRateApp = () => {
+    Alert.alert(t('settings.rateTitle'), t('settings.rateMessage'));
+  };
 
   return (
     <View
@@ -35,29 +63,132 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     >
       <StatusBar barStyle={colors.statusBarStyle} />
 
+      {/* Fixed Header */}
+      <View
+        style={[
+          styles.fixedHeader,
+          isRTL ? styles.alignEnd : styles.alignStart,
+          {
+            backgroundColor: colors.background,
+            borderBottomColor: colors.border,
+          },
+        ]}
+      >
+        <AppText
+          variant="heading"
+          font="display"
+          size={28}
+          color={colors.primary}
+          style={styles.pageTitle}
+        >
+          {t('settings.title')}
+        </AppText>
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header */}
+        {/* Support & Legal Sections */}
         <View
           style={[
-            styles.pageHeader,
-            isRTL ? styles.alignEnd : styles.alignStart,
+            styles.menuCard,
+            SHADOWS.card,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            },
           ]}
         >
-          <AppText
-            variant="heading"
-            font="display"
-            size={28}
-            color={colors.primary}
-            style={styles.pageTitle}
+          <Pressable
+            onPress={handleShareApp}
+            style={({ pressed }) => [
+              styles.menuRow,
+              isRTL ? styles.rowReverse : styles.row,
+              {
+                borderBottomColor: colors.border,
+                opacity: pressed ? 0.72 : 1,
+              },
+            ]}
+            accessibilityRole="button"
           >
-            {t('settings.title')}
-          </AppText>
+            <AppText font="latoSemibold" size={14} color={colors.textPrimary}>
+              {t('settings.shareApp')}
+            </AppText>
+            <AppIcon
+              name={isRTL ? 'chevronLeft' : 'chevronRight'}
+              color={colors.textSecondary}
+              size={wp(4.2)}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={handleRateApp}
+            style={({ pressed }) => [
+              styles.menuRow,
+              isRTL ? styles.rowReverse : styles.row,
+              {
+                borderBottomColor: colors.border,
+                opacity: pressed ? 0.72 : 1,
+              },
+            ]}
+            accessibilityRole="button"
+          >
+            <AppText font="latoSemibold" size={14} color={colors.textPrimary}>
+              {t('settings.rateApp')}
+            </AppText>
+            <AppIcon
+              name={isRTL ? 'chevronLeft' : 'chevronRight'}
+              color={colors.textSecondary}
+              size={wp(4.2)}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={() => setLegalModal('privacy')}
+            style={({ pressed }) => [
+              styles.menuRow,
+              isRTL ? styles.rowReverse : styles.row,
+              {
+                borderBottomColor: colors.border,
+                opacity: pressed ? 0.72 : 1,
+              },
+            ]}
+            accessibilityRole="button"
+          >
+            <AppText font="latoSemibold" size={14} color={colors.textPrimary}>
+              {t('settings.privacyPolicy')}
+            </AppText>
+            <AppIcon
+              name={isRTL ? 'chevronLeft' : 'chevronRight'}
+              color={colors.textSecondary}
+              size={wp(4.2)}
+            />
+          </Pressable>
+
+          <Pressable
+            onPress={() => setLegalModal('terms')}
+            style={({ pressed }) => [
+              styles.menuRowLast,
+              isRTL ? styles.rowReverse : styles.row,
+              {
+                opacity: pressed ? 0.72 : 1,
+              },
+            ]}
+            accessibilityRole="button"
+          >
+            <AppText font="latoSemibold" size={14} color={colors.textPrimary}>
+              {t('settings.termsConditions')}
+            </AppText>
+            <AppIcon
+              name={isRTL ? 'chevronLeft' : 'chevronRight'}
+              color={colors.textSecondary}
+              size={wp(4.2)}
+            />
+          </Pressable>
         </View>
 
-        {/* Appearance / Theme Toggle Card */}
+        {/* Appearance Card (Light / Dark / System) */}
         <View
           style={[
             styles.cardContainer,
@@ -70,8 +201,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         >
           <View
             style={[
-              styles.settingRow,
-              isRTL ? styles.rowReverse : styles.row,
+              styles.cardHeader,
+              isRTL ? styles.alignEnd : styles.alignStart,
             ]}
           >
             <AppText
@@ -81,71 +212,50 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             >
               {t('settings.appearance')}
             </AppText>
-            <Pressable
-              onPress={toggleTheme}
-              style={({ pressed }) => [
-                styles.themePill,
-                {
-                  backgroundColor: colors.primarySoft,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <AppText font="latoBold" size={12.5} color={colors.primary}>
-                {isDark
-                  ? `☀ ${t('common.lightMode')}`
-                  : `☾ ${t('common.darkMode')}`}
-              </AppText>
-            </Pressable>
           </View>
 
           <View
             style={[
-              styles.divider,
-              { backgroundColor: colors.border },
-            ]}
-          />
-
-          <View
-            style={[
-              styles.quickButtonsRow,
-              isRTL ? styles.rowReverse : styles.row,
+              styles.segment,
+              {
+                backgroundColor: colors.backgroundSubtle,
+                borderColor: colors.border,
+              },
             ]}
           >
-            <Pressable
-              onPress={onPreviewSplash}
-              style={[
-                styles.actionPill,
-                {
-                  backgroundColor: colors.backgroundSubtle,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <AppText font="latoSemibold" size={12} color={colors.primary}>
-                {t('language.replaySplash')}
-              </AppText>
-            </Pressable>
-
-            <Pressable
-              onPress={onReplayOnboarding}
-              style={[
-                styles.actionPill,
-                {
-                  backgroundColor: colors.backgroundSubtle,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <AppText font="latoSemibold" size={12} color={colors.primary}>
-                {t('settings.replayOnboarding')}
-              </AppText>
-            </Pressable>
+            {THEME_MODES.map(item => {
+              const active = mode === item.key;
+              return (
+                <Pressable
+                  key={item.key}
+                  onPress={() => setMode(item.key)}
+                  style={[
+                    styles.segmentBtn,
+                    active
+                      ? {
+                          backgroundColor: isDark
+                            ? colors.primary
+                            : colors.primaryDark,
+                        }
+                      : null,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <AppText
+                    font={active ? 'latoBold' : 'latoMedium'}
+                    size={12.5}
+                    color={active ? colors.textOnPrimary : colors.textSecondary}
+                  >
+                    {t(item.labelKey)}
+                  </AppText>
+                </Pressable>
+              );
+            })}
           </View>
         </View>
 
-        {/* Language Card (All 10 Languages from Screenshot 3) */}
+        {/* Language Card (All 10 Languages) */}
         <View
           style={[
             styles.cardContainer,
@@ -234,6 +344,70 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </View>
         </View>
       </ScrollView>
+
+      {/* In-app Privacy Policy / Terms & Conditions Modal */}
+      <Modal
+        visible={legalModal !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLegalModal(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setLegalModal(null)}
+          />
+          <View
+            style={[
+              styles.modalCard,
+              SHADOWS.soft,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <AppText
+              font="display"
+              size={24}
+              color={colors.primary}
+              style={styles.modalTitle}
+            >
+              {legalModal === 'privacy'
+                ? t('settings.privacyPolicy')
+                : t('settings.termsConditions')}
+            </AppText>
+
+            <ScrollView style={styles.modalBodyScroll}>
+              <AppText
+                font="latoRegular"
+                size={13}
+                color={colors.textSecondary}
+                style={styles.modalBodyText}
+              >
+                {legalModal === 'privacy'
+                  ? 'Umrah Guide stores your ritual progress, Tawaf & Saʿi counts, completed history, language preference, theme choice, and uploaded step photos strictly on your device.\n\nLocation permission is used only on-device to calculate local prayer times and live countdowns. Camera and gallery permissions are used only when you choose to attach a photo to a step.\n\nWe do not collect, sell, or transmit your personal data to external servers.'
+                  : 'Umrah Guide is provided as a spiritual companion and reference guide. Prayer times are approximate (calculated via Umm al-Qura method); please verify against the Masjid al-Haram or local mosque timetable.\n\nAll Arabic supplications and translations should be reviewed with a qualified scholar for religious guidance. By using this app, you agree to use the content for personal, non-commercial purposes.'}
+              </AppText>
+            </ScrollView>
+
+            <Pressable
+              onPress={() => setLegalModal(null)}
+              style={({ pressed }) => [
+                styles.modalCloseBtn,
+                {
+                  backgroundColor: isDark ? colors.primary : colors.primaryDark,
+                  opacity: pressed ? 0.86 : 1,
+                },
+              ]}
+            >
+              <AppText font="latoBold" size={13.5} color={colors.textOnPrimary}>
+                {t('common.close')}
+              </AppText>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -241,6 +415,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  fixedHeader: {
+    paddingHorizontal: wp(4.5),
+    paddingTop: hp(1.6),
+    paddingBottom: hp(1.4),
+    borderBottomWidth: 1,
   },
   scrollContent: {
     paddingHorizontal: wp(4),
@@ -259,9 +439,6 @@ const styles = StyleSheet.create({
   alignEnd: {
     alignItems: 'flex-end',
   },
-  pageHeader: {
-    marginBottom: hp(1.8),
-  },
   pageTitle: {
     lineHeight: RFValue(34),
   },
@@ -272,29 +449,20 @@ const styles = StyleSheet.create({
     paddingVertical: hp(2),
     marginBottom: hp(1.6),
   },
-  settingRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  cardHeader: {
+    marginBottom: hp(1.2),
   },
-  themePill: {
-    paddingHorizontal: wp(3.8),
-    paddingVertical: hp(0.8),
+  segment: {
+    flexDirection: 'row',
     borderRadius: RADIUS.pill,
     borderWidth: 1,
+    padding: 4,
   },
-  divider: {
-    height: 1,
-    marginVertical: hp(1.6),
-  },
-  quickButtonsRow: {
-    gap: wp(2.5),
-  },
-  actionPill: {
+  segmentBtn: {
     flex: 1,
-    paddingVertical: hp(1.05),
-    paddingHorizontal: wp(2.5),
+    height: hp(4.8),
+    minHeight: 38,
     borderRadius: RADIUS.pill,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -321,5 +489,54 @@ const styles = StyleSheet.create({
   nativeName: {
     lineHeight: RFValue(23),
     marginBottom: hp(0.25),
+  },
+  menuCard: {
+    borderRadius: wp(4.2),
+    borderWidth: 1,
+    paddingHorizontal: wp(4),
+    marginBottom: hp(1.6),
+  },
+  menuRow: {
+    paddingVertical: hp(1.85),
+    borderBottomWidth: 1,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  menuRowLast: {
+    paddingVertical: hp(1.85),
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: wp(5.5),
+  },
+  modalCard: {
+    width: '100%',
+    maxHeight: hp(68),
+    borderRadius: wp(5),
+    borderWidth: 1,
+    paddingHorizontal: wp(5),
+    paddingVertical: hp(2.6),
+  },
+  modalTitle: {
+    lineHeight: RFValue(30),
+    marginBottom: hp(1.2),
+  },
+  modalBodyScroll: {
+    marginBottom: hp(2),
+  },
+  modalBodyText: {
+    lineHeight: RFValue(20),
+  },
+  modalCloseBtn: {
+    height: hp(5.2),
+    minHeight: 42,
+    borderRadius: RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -35,7 +35,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
-  const { isRTL } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const { history } = useUmrah();
 
   return (
@@ -65,14 +65,14 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
           color={colors.primary}
           style={styles.title}
         >
-          History
+          {t('history.title')}
         </AppText>
         <AppText
           font="latoRegular"
           size={12.5}
           color={colors.textSecondary}
         >
-          Your completed Umrahs
+          {t('history.subtitle')}
         </AppText>
       </View>
 
@@ -98,7 +98,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
               color={colors.textPrimary}
               style={styles.emptyTitle}
             >
-              No completed Umrahs yet
+              {t('history.emptyTitle')}
             </AppText>
             <AppText
               font="latoRegular"
@@ -107,7 +107,7 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
               align="center"
               style={styles.note}
             >
-              Complete all 9 steps to view your Umrah report and export a PDF here.
+              {t('history.emptyNote')}
             </AppText>
           </View>
         ) : (
@@ -160,7 +160,11 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                     color={colors.textPrimary}
                     style={styles.cardTitle}
                   >
-                    {`Umrah ${umrahNumber}`}
+                    {item.hajiName
+                      ? `${t('history.umrahLabel', { n: umrahNumber })} · ${
+                          item.hajiName
+                        }`
+                      : t('history.umrahLabel', { n: umrahNumber })}
                   </AppText>
                   <AppText
                     font="latoRegular"
@@ -177,7 +181,10 @@ export const HistoryScreen: React.FC<HistoryScreenProps> = ({
                     size={11.5}
                     color={colors.primary}
                   >
-                    {`Tawaf sets ${item.tawafSets} · Saʿi sets ${item.saiSets}`}
+                    {t('history.setsSummary', {
+                      tawaf: item.tawafSets,
+                      sai: item.saiSets,
+                    })}
                   </AppText>
                 </View>
 

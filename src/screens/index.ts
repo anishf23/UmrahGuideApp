@@ -5,6 +5,7 @@ export * from './home';
 export * from './guide';
 export * from './stepDetail';
 export * from './counter';
+export * from './duas';
 export * from './history';
 export * from './report';
 export * from './settings';

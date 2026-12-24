@@ -34,11 +34,11 @@ export interface GuideScreenProps {
  */
 export const GuideScreen: React.FC<GuideScreenProps> = ({
   onOpenStep,
-  onOpenReport,
+  onOpenReport: _onOpenReport,
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
-  const { isRTL } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const {
     steps,
     completedCount,
@@ -48,12 +48,12 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
 
   const handleReset = () => {
     Alert.alert(
-      'Reset tracker?',
-      'This will clear progress for all 9 steps and active counter sets. Completed Umrah history will be kept.',
+      t('guide.resetConfirmTitle'),
+      t('guide.resetConfirmMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Reset',
+          text: t('common.reset'),
           style: 'destructive',
           onPress: resetTracker,
         },
@@ -70,53 +70,42 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
     >
       <StatusBar barStyle={colors.statusBarStyle} />
 
+      {/* Fixed Header */}
+      <View
+        style={[
+          styles.fixedHeader,
+          isRTL ? styles.rowReverse : styles.row,
+          {
+            backgroundColor: colors.background,
+            borderBottomColor: colors.border,
+          },
+        ]}
+      >
+        <View style={isRTL ? styles.alignEnd : styles.alignStart}>
+          <AppText
+            variant="heading"
+            font="display"
+            size={28}
+            color={colors.primary}
+            style={styles.title}
+          >
+            {t('guide.title')}
+          </AppText>
+          <AppText
+            font="latoRegular"
+            size={12.5}
+            color={colors.textSecondary}
+            style={styles.subtitle}
+          >
+            {t('guide.subtitle')}
+          </AppText>
+        </View>
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        {/* Header Row */}
-        <View
-          style={[
-            styles.headerRow,
-            isRTL ? styles.rowReverse : styles.row,
-          ]}
-        >
-          <View style={isRTL ? styles.alignEnd : styles.alignStart}>
-            <AppText
-              variant="heading"
-              font="display"
-              size={28}
-              color={colors.primary}
-              style={styles.title}
-            >
-              Umrah guide
-            </AppText>
-            <AppText
-              font="latoRegular"
-              size={12.5}
-              color={colors.textSecondary}
-              style={styles.subtitle}
-            >
-              Tap a step for duas and instructions
-            </AppText>
-          </View>
-
-          <Pressable
-            onPress={onOpenReport}
-            style={({ pressed }) => [
-              styles.reportPill,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <AppText font="latoBold" size={12.5} color={colors.primary}>
-              Report
-            </AppText>
-          </Pressable>
-        </View>
 
         {/* Progress Card */}
         <View
@@ -140,7 +129,10 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               size={14}
               color={colors.textPrimary}
             >
-              {`${completedCount} of ${UMRAH_STEP_DETAILS.length} complete`}
+              {t('guide.completeSummary', {
+                done: completedCount,
+                total: UMRAH_STEP_DETAILS.length,
+              })}
             </AppText>
             <AppText font="latoBold" size={13} color={colors.primary}>
               {`${progressPercent}%`}
@@ -175,13 +167,15 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               ? Math.floor((progress.endedAt - progress.startedAt) / 1000)
               : 0;
 
-          let statusLabel = 'Not started';
+          let statusLabel = t('guide.notStarted');
           if (isDone) {
-            statusLabel = `Done · ${formatDuration(durationSec)}`;
+            statusLabel = t('guide.doneWithDuration', {
+              duration: formatDuration(durationSec),
+            });
           } else if (isActive && progress?.startedAt) {
-            statusLabel = `In progress · started ${formatClockHHMM(
-              progress.startedAt,
-            )}`;
+            statusLabel = t('home.inProgressAt', {
+              time: formatClockHHMM(progress.startedAt),
+            });
           }
 
           return (
@@ -270,7 +264,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
                         size={10}
                         color={colors.goldBadgeText}
                       >
-                        Active
+                        {t('common.active')}
                       </AppText>
                     </View>
                   ) : null}
@@ -306,7 +300,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           ]}
         >
           <AppText font="latoBold" size={13} color="#C81E1E">
-            Reset tracker
+            {t('guide.resetTracker')}
           </AppText>
         </Pressable>
       </ScrollView>
@@ -318,9 +312,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  fixedHeader: {
     paddingHorizontal: wp(4),
     paddingTop: hp(1.5),
+    paddingBottom: hp(1.4),
+    borderBottomWidth: 1,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  content: {
+    paddingHorizontal: wp(4),
+    paddingTop: hp(1.6),
     paddingBottom: hp(3),
   },
   row: {

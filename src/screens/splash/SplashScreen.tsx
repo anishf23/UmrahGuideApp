@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   brandingGroup: {
     marginTop: 'auto',
-    marginBottom: hp(13),
+    marginBottom: hp(5.5),
     alignItems: 'center',
   },
   goldBadge: {
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp(1.35),
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    marginBottom: hp(2.4),
+    marginBottom: hp(1.8),
     alignItems: 'center',
     justifyContent: 'center',
   },

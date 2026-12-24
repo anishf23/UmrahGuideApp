@@ -102,11 +102,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
     if (isFirst) {
       return t('onboarding.getStarted');
     }
-    if (isLast) {
-      return t('onboarding.finish');
-    }
     return t('onboarding.next');
-  }, [isFirst, isLast, t]);
+  }, [isFirst, t]);
 
   const cardSurface = isDark
     ? 'rgba(18, 43, 34, 0.94)'

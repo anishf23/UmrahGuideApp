@@ -36,6 +36,7 @@ export interface RitualCounterState {
 
 export interface UmrahHistoryRecord {
   id: string;
+  hajiName?: string;
   startedAt: number;
   endedAt: number;
   durationSec: number;
@@ -152,7 +153,7 @@ interface UmrahContextValue {
   startStep: (stepId: number) => void;
   completeStep: (stepId: number) => void;
   setStepPhoto: (stepId: number, uri: string | null) => void;
-  finishUmrah: () => void;
+  finishUmrah: (hajiName?: string) => UmrahHistoryRecord;
   resetTracker: () => void;
   addRound: (mode: RitualMode) => void;
   undoRound: (mode: RitualMode) => void;
@@ -302,53 +303,71 @@ export const UmrahProvider: React.FC<{ children: React.ReactNode }> = ({
     [updateState],
   );
 
-  const finishUmrah = useCallback(() => {
-    const now = Date.now();
-    updateState(prev => {
-      const nextSteps: Record<number, StepProgress> = {
-        ...prev.steps,
-        9: {
-          ...prev.steps[9],
-          status: 'completed',
-          startedAt: prev.steps[9]?.startedAt ?? now,
-          endedAt: now,
-        },
+  const finishUmrah = useCallback(
+    (hajiName?: string): UmrahHistoryRecord => {
+      const now = Date.now();
+      const cleanedName = hajiName?.trim() || undefined;
+      let createdRecord: UmrahHistoryRecord = {
+        id: String(now),
+        hajiName: cleanedName,
+        startedAt: now,
+        endedAt: now,
+        durationSec: 0,
+        stepsCompleted: 9,
+        tawafSets: 0,
+        saiSets: 0,
       };
-      const startedCandidates = Object.values(nextSteps)
-        .map(s => s.startedAt)
-        .filter((v): v is number => v !== null);
-      const sessionStart =
-        startedCandidates.length > 0 ? Math.min(...startedCandidates) : now;
-      const doneCount = Object.values(nextSteps).filter(
-        s => s.status === 'completed',
-      ).length;
 
-      const stepPhotos: Record<number, string> = {};
-      Object.entries(nextSteps).forEach(([idKey, prog]) => {
-        if (prog.customPhotoUri) {
-          stepPhotos[Number(idKey)] = prog.customPhotoUri;
-        }
+      updateState(prev => {
+        const nextSteps: Record<number, StepProgress> = {
+          ...prev.steps,
+          9: {
+            ...prev.steps[9],
+            status: 'completed',
+            startedAt: prev.steps[9]?.startedAt ?? now,
+            endedAt: now,
+          },
+        };
+        const startedCandidates = Object.values(nextSteps)
+          .map(s => s.startedAt)
+          .filter((v): v is number => v !== null);
+        const sessionStart =
+          startedCandidates.length > 0 ? Math.min(...startedCandidates) : now;
+        const doneCount = Object.values(nextSteps).filter(
+          s => s.status === 'completed',
+        ).length;
+
+        const stepPhotos: Record<number, string> = {};
+        Object.entries(nextSteps).forEach(([idKey, prog]) => {
+          if (prog.customPhotoUri) {
+            stepPhotos[Number(idKey)] = prog.customPhotoUri;
+          }
+        });
+
+        createdRecord = {
+          id: String(now),
+          hajiName: cleanedName,
+          startedAt: sessionStart,
+          endedAt: now,
+          durationSec: Math.max(0, Math.floor((now - sessionStart) / 1000)),
+          stepsCompleted: doneCount,
+          tawafSets: prev.tawaf.completedSets.length,
+          saiSets: prev.sai.completedSets.length,
+          stepPhotos,
+          stepsSnapshot: { ...nextSteps },
+        };
+
+        return {
+          ...prev,
+          steps: nextSteps,
+          history: [createdRecord, ...prev.history],
+        };
       });
 
-      const record: UmrahHistoryRecord = {
-        id: String(now),
-        startedAt: sessionStart,
-        endedAt: now,
-        durationSec: Math.max(0, Math.floor((now - sessionStart) / 1000)),
-        stepsCompleted: doneCount,
-        tawafSets: prev.tawaf.completedSets.length,
-        saiSets: prev.sai.completedSets.length,
-        stepPhotos,
-        stepsSnapshot: { ...nextSteps },
-      };
-
-      return {
-        ...prev,
-        steps: nextSteps,
-        history: [record, ...prev.history],
-      };
-    });
-  }, [updateState]);
+      return createdRecord;
+    },
+    [updateState],
+  );
 
   const resetTracker = useCallback(() => {
     updateState(prev => ({

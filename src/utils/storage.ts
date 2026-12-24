@@ -24,6 +24,7 @@ export const STORAGE_KEYS = {
   LAST_LONGITUDE: 'umrah_last_longitude',
   LAST_TIMEZONE: 'umrah_last_timezone',
   UMRAH_STATE: 'umrah_tracker_state_v1',
+  HAS_SEEN_DUAS_SWIPE_GUIDE: 'umrah_has_seen_duas_swipe_guide',
 } as const;
 
 export const getBoolean = async (key: string): Promise<boolean> => {

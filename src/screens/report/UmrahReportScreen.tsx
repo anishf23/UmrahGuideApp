@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon, AppText } from '../../components';
 import { RADIUS, SHADOWS } from '../../constants/layout';
 import { UMRAH_STEP_DETAILS } from '../../constants/umrahData';
+import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   formatClockHHMM,
@@ -47,6 +48,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const { t } = useLanguage();
   const { steps: liveSteps, tawaf, sai } = useUmrah();
 
   const [exporting, setExporting] = useState(false);
@@ -58,6 +60,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
     const saiSets = record ? record.saiSets : sai.completedSets.length;
     const reportTimestamp = record?.endedAt ?? Date.now();
     const dateLabel = formatHistoryDate(reportTimestamp);
+    const hajiName = record?.hajiName?.trim() || undefined;
 
     let totalStepSec = 0;
     const savedPhotosMap = record?.stepPhotos ?? {};
@@ -106,6 +109,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
     const totalStepTime = formatShortDuration(totalStepSec);
 
     return {
+      hajiName,
       dateLabel,
       summaryLine,
       totalStepTime,
@@ -122,7 +126,8 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
     setExporting(true);
     try {
       const res = await exportUmrahReportPdf({
-        title: 'Umrah complete',
+        title: t('report.heroTitle'),
+        hajiName: reportData.hajiName,
         dateLabel: reportData.dateLabel,
         summaryLine: reportData.summaryLine,
         totalStepTime: reportData.totalStepTime,
@@ -132,7 +137,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
 
       if (res.success && res.mode === 'pdf') {
         Alert.alert(
-          'PDF report saved',
+          t('report.pdfSavedTitle'),
           res.opened
             ? `Saved to ${res.path} and opened.`
             : `Saved to ${res.path}.`,
@@ -182,7 +187,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
           color={colors.primary}
           style={styles.headerTitle}
         >
-          Umrah report
+          {t('report.title')}
         </AppText>
       </View>
 
@@ -220,8 +225,20 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
             align="center"
             style={styles.heroTitle}
           >
-            Umrah complete
+            {t('report.heroTitle')}
           </AppText>
+
+          {reportData.hajiName ? (
+            <AppText
+              font="latoBold"
+              size={14}
+              color="#FFFFFF"
+              align="center"
+              style={styles.heroHajiName}
+            >
+              {`Haji: ${reportData.hajiName}`}
+            </AppText>
+          ) : null}
 
           <AppText
             font="latoRegular"
@@ -266,7 +283,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
               color={colors.primary}
               style={styles.colStep}
             >
-              Step
+              {t('common.step')}
             </AppText>
             <AppText
               font="latoBold"
@@ -274,7 +291,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
               color={colors.primary}
               style={styles.colClock}
             >
-              Start
+              {t('common.start')}
             </AppText>
             <AppText
               font="latoBold"
@@ -282,7 +299,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
               color={colors.primary}
               style={styles.colClock}
             >
-              End
+              {t('common.end')}
             </AppText>
             <AppText
               font="latoBold"
@@ -290,7 +307,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
               color={colors.primary}
               style={styles.colTime}
             >
-              Time
+              {t('common.time')}
             </AppText>
           </View>
 
@@ -344,7 +361,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
               size={13}
               color={colors.primary}
             >
-              Total step time
+              {t('report.totalStepTime')}
             </AppText>
             <AppText
               font="latoBold"
@@ -374,7 +391,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
               color={colors.primary}
               style={styles.photosHeading}
             >
-              Step photos
+              {t('report.stepPhotos')}
             </AppText>
             <View style={styles.photosGrid}>
               {reportData.photos.map(item => (
@@ -435,7 +452,7 @@ export const UmrahReportScreen: React.FC<UmrahReportScreenProps> = ({
                 size={14}
                 color={colors.textOnPrimary}
               >
-                Download PDF report
+                {t('report.downloadPdf')}
               </AppText>
             </>
           )}
@@ -491,6 +508,10 @@ const styles = StyleSheet.create({
   heroTitle: {
     lineHeight: RFValue(29),
     marginBottom: hp(0.45),
+  },
+  heroHajiName: {
+    lineHeight: RFValue(20),
+    marginBottom: hp(0.4),
   },
   heroDate: {
     lineHeight: RFValue(18),

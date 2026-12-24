@@ -15,6 +15,7 @@ export interface PdfReportRow {
 
 export interface PdfReportPayload {
   title: string;
+  hajiName?: string;
   dateLabel: string;
   summaryLine: string;
   totalStepTime: string;
@@ -56,6 +57,7 @@ const getReportPdfModule = (): NativePdfModule | null => {
 export const formatTextReport = (payload: PdfReportPayload): string => {
   const header = [
     payload.title,
+    ...(payload.hajiName ? [`Haji: ${payload.hajiName}`] : []),
     payload.dateLabel,
     payload.summaryLine,
     '',

@@ -38,6 +38,7 @@ export interface HomeScreenProps {
   onNavigateTab: (tab: TabKey) => void;
   onOpenStep: (stepId: number) => void;
   onOpenCounter: (mode: RitualMode) => void;
+  onOpenDuas: () => void;
 }
 
 /**
@@ -55,6 +56,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateTab,
   onOpenStep,
   onOpenCounter,
+  onOpenDuas,
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
@@ -148,10 +150,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [loadLocation, permissionStatus, prayerSummary.isTimeZoneMismatch, useMakkahMode]);
 
   const locationEyebrow = useMakkahMode
-    ? 'NEXT PRAYER · MAKKAH'
+    ? t('home.nextPrayerMakkah')
     : permissionStatus === 'blocked'
-    ? 'ENABLE LOCATION'
-    : `NEXT PRAYER · ${prayerSummary.timeZone}`;
+    ? t('home.enableLocation')
+    : `${t('home.nextPrayerLabel')} · ${prayerSummary.timeZone}`;
   const activeStepObj =
     UMRAH_STEP_DETAILS.find(item => item.id === activeStepId) ??
     UMRAH_STEP_DETAILS[0];
@@ -192,56 +194,61 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     >
       <StatusBar barStyle={colors.statusBarStyle} />
 
+      {/* Fixed Header Greeting Row */}
+      <View
+        style={[
+          styles.fixedHeader,
+          isRTL ? styles.rowReverse : styles.row,
+          {
+            backgroundColor: colors.background,
+            borderBottomColor: colors.border,
+          },
+        ]}
+      >
+        <View style={isRTL ? styles.alignEnd : styles.alignStart}>
+          <AppText
+            font="latoRegular"
+            size={12}
+            color={colors.textSecondary}
+            style={styles.dateText}
+          >
+            {prayerSummary.dateLabel}
+          </AppText>
+          <AppText
+            variant="heading"
+            font="display"
+            size={28}
+            color={colors.primary}
+            style={styles.greetingText}
+          >
+            {t('home.greeting')}
+          </AppText>
+        </View>
+
+        <View
+          style={[
+            styles.emblemCircle,
+            {
+              backgroundColor: colors.goldBadgeBackground,
+              borderColor: colors.goldBadgeBorder,
+            },
+          ]}
+        >
+          <AppText
+            variant="arabicBadge"
+            size={15}
+            color={colors.goldBadgeText}
+            style={styles.emblemText}
+          >
+            {t('home.arabicBadge')}
+          </AppText>
+        </View>
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header Greeting Row */}
-        <View
-          style={[
-            styles.headerRow,
-            isRTL ? styles.rowReverse : styles.row,
-          ]}
-        >
-          <View style={isRTL ? styles.alignEnd : styles.alignStart}>
-            <AppText
-              font="latoRegular"
-              size={12}
-              color={colors.textSecondary}
-              style={styles.dateText}
-            >
-              {prayerSummary.dateLabel}
-            </AppText>
-            <AppText
-              variant="heading"
-              font="display"
-              size={28}
-              color={colors.primary}
-              style={styles.greetingText}
-            >
-              {t('home.greeting')}
-            </AppText>
-          </View>
-
-          <View
-            style={[
-              styles.emblemCircle,
-              {
-                backgroundColor: colors.goldBadgeBackground,
-                borderColor: colors.goldBadgeBorder,
-              },
-            ]}
-          >
-            <AppText
-              variant="arabicBadge"
-              size={15}
-              color={colors.goldBadgeText}
-              style={styles.emblemText}
-            >
-              {t('home.arabicBadge')}
-            </AppText>
-          </View>
-        </View>
 
         {/* Makkah Prayer Times Hero Card */}
         <ImageBackground
@@ -439,7 +446,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     color={colors.primary}
                     style={styles.trackerLabel}
                   >
-                    Alhamdulillah · Umrah complete!
+                    {t('home.umrahCompleteBanner')}
                   </AppText>
                   <AppText
                     font="latoBold"
@@ -447,7 +454,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     color={colors.textPrimary}
                     style={styles.trackerStepName}
                   >
-                    Ready for your next journey
+                    {t('home.readyNextJourney')}
                   </AppText>
                 </>
               ) : hasStarted ? (
@@ -475,8 +482,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     style={styles.trackerMeta}
                   >
                     {activeStep.startedAt
-                      ? `In progress · started ${formatClockHHMM(activeStep.startedAt)}`
-                      : 'Ready to continue'}
+                      ? t('home.inProgressAt', {
+                          time: formatClockHHMM(activeStep.startedAt),
+                        })
+                      : t('home.readyToContinue')}
                   </AppText>
                 </>
               ) : (
@@ -487,7 +496,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     color={colors.textSecondary}
                     style={styles.trackerLabel}
                   >
-                    You haven&apos;t started yet.
+                    {t('home.notStartedTitle')}
                   </AppText>
                   <AppText
                     font="latoBold"
@@ -495,7 +504,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     color={colors.textPrimary}
                     style={styles.trackerStepName}
                   >
-                    Begin with Ihram
+                    {t('home.beginWithIhram')}
                   </AppText>
                 </>
               )}
@@ -520,12 +529,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               style={styles.resumeText}
             >
               {isUmrahComplete
-                ? 'Start new Umrah'
+                ? t('home.startNewUmrah')
                 : hasStarted
                 ? isRTL
                   ? `←  ${t('home.resumeUmrah')}`
                   : `${t('home.resumeUmrah')}  →`
-                : 'Start Umrah'}
+                : t('home.startUmrah')}
             </AppText>
           </Pressable>
         </View>
@@ -621,10 +630,75 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               color={colors.textSecondary}
               style={styles.quickSub}
             >
-              {`Tawaf ${tawaf.completedSets.length} · Saʿi ${sai.completedSets.length}`}
+              {`${t('counter.tawaf')} ${tawaf.completedSets.length} · ${t('counter.sai')} ${sai.completedSets.length}`}
             </AppText>
           </Pressable>
         </View>
+
+        {/* Duas Row Card */}
+        <Pressable
+          onPress={onOpenDuas}
+          style={({ pressed }) => [
+            styles.historyCard,
+            SHADOWS.card,
+            isRTL ? styles.rowReverse : styles.row,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
+          accessibilityRole="button"
+        >
+          <View
+            style={[
+              styles.historyLeft,
+              isRTL ? styles.rowReverse : styles.row,
+            ]}
+          >
+            <View
+              style={[
+                styles.historyIconBox,
+                { backgroundColor: goldIconBg },
+              ]}
+            >
+              <AppIcon
+                name="book"
+                color={isDark ? colors.goldBadgeBackground : '#065F46'}
+                size={wp(5.2)}
+              />
+            </View>
+            <View
+              style={[
+                styles.historyTextGroup,
+                isRTL ? styles.alignEnd : styles.alignStart,
+              ]}
+            >
+              <AppText
+                font="latoBold"
+                size={14}
+                color={colors.textPrimary}
+                style={styles.historyTitle}
+              >
+                {t('duas.homeTitle')}
+              </AppText>
+              <AppText
+                font="latoRegular"
+                size={11.5}
+                color={colors.textSecondary}
+                style={styles.historySub}
+              >
+                {t('duas.homeSubtitle')}
+              </AppText>
+            </View>
+          </View>
+
+          <AppIcon
+            name={isRTL ? 'chevronLeft' : 'chevronRight'}
+            color={colors.textSecondary}
+            size={wp(4.5)}
+          />
+        </Pressable>
 
         {/* Umrah History Row Card */}
         <Pressable
@@ -676,8 +750,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 style={styles.historySub}
               >
                 {history.length === 1
-                  ? '1 completed pilgrimage'
-                  : `${history.length} completed pilgrimages`}
+                  ? t('home.oneCompletedPilgrimage')
+                  : t('home.manyCompletedPilgrimages', {
+                      count: history.length,
+                    })}
               </AppText>
             </View>
           </View>
@@ -856,7 +932,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       size={13.5}
                       color={colors.textOnPrimary}
                     >
-                      Open step
+                      {t('home.openStep')}
                     </AppText>
                   </Pressable>
                   <Pressable
@@ -888,9 +964,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent: {
+  fixedHeader: {
     paddingHorizontal: wp(4),
     paddingTop: hp(1.4),
+    paddingBottom: hp(1.3),
+    borderBottomWidth: 1,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  scrollContent: {
+    paddingHorizontal: wp(4),
+    paddingTop: hp(1.6),
     paddingBottom: hp(2.8),
   },
   row: {

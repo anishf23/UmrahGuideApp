@@ -23,11 +23,22 @@ export interface TranslationSchema {
     continue: string;
     back: string;
     next: string;
+    previous: string;
     done: string;
     close: string;
+    cancel: string;
+    reset: string;
     theme: string;
     lightMode: string;
     darkMode: string;
+    systemMode: string;
+    start: string;
+    end: string;
+    time: string;
+    duration: string;
+    step: string;
+    active: string;
+    savedOnDevice: string;
   };
   splash: {
     bismillah: string;
@@ -72,18 +83,63 @@ export interface TranslationSchema {
     greeting: string;
     arabicBadge: string;
     nextPrayerLabel: string;
+    nextPrayerMakkah: string;
+    enableLocation: string;
     trackerTitle: string;
     currentStepLabel: string;
     inProgress: string;
+    inProgressAt: string;
+    readyToContinue: string;
+    notStartedTitle: string;
+    beginWithIhram: string;
+    umrahCompleteBanner: string;
+    readyNextJourney: string;
+    startUmrah: string;
+    startNewUmrah: string;
     resumeUmrah: string;
+    openStep: string;
     guideCardTitle: string;
     guideCardSubtitle: string;
     counterCardTitle: string;
     historyCardTitle: string;
     historyCardSubtitle: string;
+    oneCompletedPilgrimage: string;
+    manyCompletedPilgrimages: string;
     stepPhotosTitle: string;
     tapToPreview: string;
     disclaimer: string;
+  };
+  guide: {
+    title: string;
+    subtitle: string;
+    completeSummary: string;
+    notStarted: string;
+    doneWithDuration: string;
+    resetTracker: string;
+    resetConfirmTitle: string;
+    resetConfirmMessage: string;
+  };
+  stepDetail: {
+    stepOf: string;
+    openCounter: string;
+    uploadPicture: string;
+    changePicture: string;
+    updatePicture: string;
+    startThisStep: string;
+    completeStep: string;
+    finishUmrah: string;
+    stepCompleted: string;
+    howToDoIt: string;
+    duasForStep: string;
+    showMeaning: string;
+    hideMeaning: string;
+    viewReport: string;
+    takePhoto: string;
+    takePhotoDesc: string;
+    chooseGallery: string;
+    chooseGalleryDesc: string;
+    removePhoto: string;
+    removePhotoDesc: string;
   };
   steps: {
     step1: string;
@@ -108,9 +164,29 @@ export interface TranslationSchema {
   counter: {
     title: string;
     subtitle: string;
+    oneSetRounds: string;
     tawaf: string;
     sai: string;
+    setLabel: string;
+    oneSetCompleted: string;
+    manySetsCompleted: string;
     roundsOf7: string;
+    addOne: string;
+    undo: string;
+    resetSet: string;
+    completedSets: string;
+    emptySets: string;
+    tawafInstruction: string;
+    saiSafaToMarwa: string;
+    saiMarwaToSafa: string;
+    tawafCompletedTitle: string;
+    saiCompletedTitle: string;
+    tawafCompletedStepMsg: string;
+    saiCompletedStepMsg: string;
+    tawafCompletedTabMsg: string;
+    saiCompletedTabMsg: string;
+    backToTracker: string;
+    startNextSet: string;
     tapToCount: string;
     reset: string;
     completed: string;
@@ -118,19 +194,47 @@ export interface TranslationSchema {
   history: {
     title: string;
     subtitle: string;
+    emptyTitle: string;
     emptyNote: string;
     completedLabel: string;
+    umrahLabel: string;
+    setsSummary: string;
+  };
+  report: {
+    title: string;
+    heroTitle: string;
+    totalSummary: string;
+    totalStepTime: string;
+    stepPhotos: string;
+    downloadPdf: string;
+    pdfSavedTitle: string;
+    startNextUmrah: string;
   };
   settings: {
     title: string;
     appearance: string;
     replayOnboarding: string;
+    shareApp: string;
+    rateApp: string;
+    privacyPolicy: string;
+    termsConditions: string;
+    rateTitle: string;
+    rateMessage: string;
+    shareMessage: string;
   };
   language: {
     title: string;
     subtitle: string;
     selected: string;
     replaySplash: string;
+  };
+  duas: {
+    homeTitle: string;
+    homeSubtitle: string;
+    swipeHint: string;
+    guideTitle: string;
+    guideSubtitle: string;
+    gotIt: string;
   };
 }
 

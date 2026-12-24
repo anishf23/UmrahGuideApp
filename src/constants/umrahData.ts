@@ -118,9 +118,9 @@ export const UMRAH_STEP_DETAILS: readonly UmrahStepDetail[] = [
     name: 'Tawaf',
     shortName: 'Tawaf',
     description:
-      'Seven rounds around the Kaaba, counter-clockwise, starting at the Black Stone line.',
+      'Seven rounds around the Kaaba, counter-clockwise, starting at the Hajr-e-Aswad line.',
     howToDo: [
-      'Face the Black Stone, say the start dua and begin.',
+      'Face the Hajr-e-Aswad, say the start dua and begin.',
       'Keep the Kaaba on your left for all seven rounds.',
       'Men uncover the right shoulder (idtiba) during Tawaf.',
       'Use the Counter tab to keep track of rounds.',
@@ -128,14 +128,14 @@ export const UMRAH_STEP_DETAILS: readonly UmrahStepDetail[] = [
     duas: [
       {
         title: 'Start of Tawaf',
-        when: 'Facing the Black Stone',
+        when: 'Facing the Hajr-e-Aswad',
         arabic: 'بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ',
         transliteration: 'Bismillāhi wallāhu akbar.',
         meaning: 'In the name of Allah, Allah is the Greatest.',
       },
       {
         title: 'Between the two corners',
-        when: 'Between the Yemeni Corner and the Black Stone, each round',
+        when: 'Between the Yemeni Corner and the Hajr-e-Aswad, each round',
         arabic:
           'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
         transliteration:
@@ -268,7 +268,7 @@ export const COUNTER_DUAS: {
     {
       id: 'tawaf-start',
       title: 'Start of Tawaf',
-      when: 'Facing the Black Stone, at the start of round 1',
+      when: 'Facing the Hajr-e-Aswad, at the start of round 1',
       repeat: 'Once',
       arabic: 'بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ',
       transliteration: 'Bismillāhi wallāhu akbar.',
@@ -276,8 +276,8 @@ export const COUNTER_DUAS: {
     },
     {
       id: 'tawaf-black-stone',
-      title: 'Each time you pass the Black Stone line',
-      when: 'At the end of every round, facing or pointing to the Black Stone',
+      title: 'Each time you pass the Hajr-e-Aswad line',
+      when: 'At the end of every round, facing or pointing to the Hajr-e-Aswad',
       repeat: 'Each round',
       arabic: 'اللَّهُ أَكْبَرُ',
       transliteration: 'Allāhu akbar.',
@@ -286,7 +286,7 @@ export const COUNTER_DUAS: {
     {
       id: 'tawaf-between-corners',
       title: 'Between the two corners',
-      when: 'Between the Yemeni Corner (Rukn al-Yamani) and the Black Stone, in every round',
+      when: 'Between the Yemeni Corner (Rukn al-Yamani) and the Hajr-e-Aswad, in every round',
       repeat: 'Each round',
       arabic:
         'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
@@ -334,3 +334,82 @@ export const COUNTER_DUAS: {
   ],
   note: 'Other than these, there is no fixed dua for each round or lap. Pilgrims may make any dua in their own language.',
 };
+
+export interface DuaReaderItem {
+  id: string;
+  stepName: string;
+  title: string;
+  when: string;
+  arabic: string;
+  transliteration: string;
+  meaning: string;
+}
+
+/**
+ * Curated list of 11 unique Umrah duas for the swipeable Duas reader screen.
+ */
+export const ALL_UMRAH_DUAS: readonly DuaReaderItem[] = [
+  {
+    id: 'dua-1',
+    stepName: 'Ihram and niyyah',
+    ...UMRAH_STEP_DETAILS[0].duas[0],
+  },
+  {
+    id: 'dua-2',
+    stepName: 'Ihram and niyyah',
+    ...UMRAH_STEP_DETAILS[0].duas[1],
+  },
+  {
+    id: 'dua-3',
+    stepName: 'Enter Masjid al-Haram',
+    ...UMRAH_STEP_DETAILS[2].duas[0],
+  },
+  {
+    id: 'dua-4',
+    stepName: 'Tawaf',
+    ...UMRAH_STEP_DETAILS[3].duas[0],
+  },
+  {
+    id: 'dua-5',
+    stepName: 'Tawaf',
+    title: COUNTER_DUAS.tawaf[1].title,
+    when: COUNTER_DUAS.tawaf[1].when,
+    arabic: COUNTER_DUAS.tawaf[1].arabic,
+    transliteration: COUNTER_DUAS.tawaf[1].transliteration,
+    meaning: COUNTER_DUAS.tawaf[1].meaning,
+  },
+  {
+    id: 'dua-6',
+    stepName: 'Tawaf',
+    ...UMRAH_STEP_DETAILS[3].duas[1],
+  },
+  {
+    id: 'dua-7',
+    stepName: 'Pray two rakat',
+    ...UMRAH_STEP_DETAILS[4].duas[0],
+  },
+  {
+    id: 'dua-8',
+    stepName: 'Drink Zamzam',
+    ...UMRAH_STEP_DETAILS[5].duas[0],
+  },
+  {
+    id: 'dua-9',
+    stepName: 'Saʿi',
+    ...UMRAH_STEP_DETAILS[6].duas[0],
+  },
+  {
+    id: 'dua-10',
+    stepName: 'Saʿi',
+    ...UMRAH_STEP_DETAILS[6].duas[1],
+  },
+  {
+    id: 'dua-11',
+    stepName: 'Saʿi',
+    title: COUNTER_DUAS.sai[2].title,
+    when: COUNTER_DUAS.sai[2].when,
+    arabic: COUNTER_DUAS.sai[2].arabic,
+    transliteration: COUNTER_DUAS.sai[2].transliteration,
+    meaning: COUNTER_DUAS.sai[2].meaning,
+  },
+] as const;

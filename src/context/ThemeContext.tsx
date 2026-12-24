@@ -1,6 +1,14 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useColorScheme } from 'react-native';
 import { AppTheme, darkTheme, lightTheme, ThemeMode } from '../theme';
+import { getString, setString, STORAGE_KEYS } from '../utils/storage';
 
 interface ThemeContextValue {
   theme: AppTheme;
@@ -10,6 +18,8 @@ interface ThemeContextValue {
   setMode: (mode: ThemeMode) => void;
   toggleTheme: () => void;
 }
+
+const VALID_MODES: readonly ThemeMode[] = ['light', 'dark', 'system'];
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
@@ -23,7 +33,26 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   initialMode = 'system',
 }) => {
   const systemColorScheme = useColorScheme();
-  const [mode, setMode] = useState<ThemeMode>(initialMode);
+  const [mode, setModeState] = useState<ThemeMode>(initialMode);
+
+  useEffect(() => {
+    let mounted = true;
+    const hydrate = async () => {
+      const saved = await getString(STORAGE_KEYS.THEME_MODE);
+      if (mounted && saved && VALID_MODES.includes(saved as ThemeMode)) {
+        setModeState(saved as ThemeMode);
+      }
+    };
+    hydrate();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const setMode = useCallback((nextMode: ThemeMode) => {
+    setModeState(nextMode);
+    setString(STORAGE_KEYS.THEME_MODE, nextMode);
+  }, []);
 
   const isDark =
     mode === 'system' ? systemColorScheme === 'dark' : mode === 'dark';
@@ -33,9 +62,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     [isDark],
   );
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setMode(isDark ? 'light' : 'dark');
-  };
+  }, [isDark, setMode]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -46,8 +75,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       setMode,
       toggleTheme,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme, isDark, mode],
+    [theme, isDark, mode, setMode, toggleTheme],
   );
 
   return (

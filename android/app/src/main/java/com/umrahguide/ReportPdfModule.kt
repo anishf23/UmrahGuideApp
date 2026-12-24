@@ -155,6 +155,7 @@ class ReportPdfModule(private val reactCtx: ReactApplicationContext) :
   fun generateAndOpenPdf(payload: ReadableMap, promise: Promise) {
     try {
       val title = payload.getString("title") ?: "Umrah complete"
+      val hajiName = payload.getString("hajiName")?.trim() ?: ""
       val dateLabel = payload.getString("dateLabel") ?: ""
       val summaryLine = payload.getString("summaryLine") ?: ""
       val totalStepTime = payload.getString("totalStepTime") ?: "0m"
@@ -183,7 +184,9 @@ class ReportPdfModule(private val reactCtx: ReactApplicationContext) :
       }
       canvas.drawText("Umrah report", margin, 68f, brandPaint)
 
-      val heroRect = RectF(margin, 90f, pageWidth - margin, 225f)
+      val hasHaji = hajiName.isNotEmpty()
+      val heroBottom = if (hasHaji) 244f else 225f
+      val heroRect = RectF(margin, 90f, pageWidth - margin, heroBottom)
       val heroPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#044734")
       }
@@ -212,12 +215,24 @@ class ReportPdfModule(private val reactCtx: ReactApplicationContext) :
       }
       canvas.drawText(title, centerX, 174f, heroTitlePaint)
 
+      var nextY = 194f
+      if (hasHaji) {
+        val hajiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          color = Color.WHITE
+          textSize = 13.5f
+          textAlign = Paint.Align.CENTER
+          typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        canvas.drawText("Haji: $hajiName", centerX, nextY, hajiPaint)
+        nextY += 19f
+      }
+
       val heroDatePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#A7D7C5")
         textSize = 12f
         textAlign = Paint.Align.CENTER
       }
-      canvas.drawText(dateLabel, centerX, 194f, heroDatePaint)
+      canvas.drawText(dateLabel, centerX, nextY, heroDatePaint)
 
       val heroMetaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FDE87A")
@@ -225,10 +240,10 @@ class ReportPdfModule(private val reactCtx: ReactApplicationContext) :
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
       }
-      canvas.drawText(summaryLine, centerX, 214f, heroMetaPaint)
+      canvas.drawText(summaryLine, centerX, nextY + 20f, heroMetaPaint)
 
       val rowCount = rows?.size() ?: 0
-      val tableTop = 250f
+      val tableTop = heroBottom + 24f
       val headerHeight = 38f
       val rowHeight = 40f
       val footerHeight = 44f

@@ -26,6 +26,7 @@ export const LOCALES: Record<LanguageCode, TranslationSchema> = {
 export const translate = (
   language: LanguageCode,
   key: NestedTranslationKey,
+  params?: Record<string, string | number>,
 ): string => {
   const [section, field] = key.split('.') as [
     keyof TranslationSchema,
@@ -34,7 +35,14 @@ export const translate = (
   const locale = LOCALES[language] ?? LOCALES.en;
   const sectionObj = locale[section] as Record<string, string>;
   const fallbackSection = LOCALES.en[section] as Record<string, string>;
-  return sectionObj?.[field] ?? fallbackSection?.[field] ?? key;
+  let result = sectionObj?.[field] ?? fallbackSection?.[field] ?? key;
+
+  if (params) {
+    Object.entries(params).forEach(([k, v]) => {
+      result = result.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+    });
+  }
+  return result;
 };
 
 export * from './types';

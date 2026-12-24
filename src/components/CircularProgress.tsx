@@ -39,6 +39,7 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
 }) => {
   const ratio = Math.min(1, Math.max(0, total > 0 ? current / total : 0));
   const degrees = ratio * 360;
+  const isFull = degrees >= 360;
   const rightRotation = Math.min(degrees, 180) - 135;
   const leftRotation = Math.max(degrees - 180, 0) - 135;
   const innerSize = size - strokeWidth * 2;
@@ -53,38 +54,45 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
           height: size,
           borderRadius: radius,
           borderWidth: strokeWidth,
-          borderColor: trackColor,
+          borderColor: isFull ? activeColor : trackColor,
         },
       ]}
     >
       {/* Right half arc (0 - 180 deg) */}
-      <View
-        style={[
-          styles.halfClipRight,
-          { width: radius, height: size, left: radius - strokeWidth, top: -strokeWidth },
-        ]}
-      >
+      {!isFull && degrees > 0 ? (
         <View
           style={[
-            styles.halfCircle,
+            styles.halfClipRight,
             {
-              width: size,
+              width: radius,
               height: size,
-              borderRadius: radius,
-              borderWidth: strokeWidth,
-              left: -radius,
-              borderTopColor: activeColor,
-              borderRightColor: activeColor,
-              borderBottomColor: 'transparent',
-              borderLeftColor: 'transparent',
-              transform: [{ rotate: `${rightRotation}deg` }],
+              left: radius - strokeWidth,
+              top: -strokeWidth,
             },
           ]}
-        />
-      </View>
+        >
+          <View
+            style={[
+              styles.halfCircle,
+              {
+                width: size,
+                height: size,
+                borderRadius: radius,
+                borderWidth: strokeWidth,
+                left: -radius,
+                borderTopColor: activeColor,
+                borderRightColor: activeColor,
+                borderBottomColor: 'transparent',
+                borderLeftColor: 'transparent',
+                transform: [{ rotate: `${rightRotation}deg` }],
+              },
+            ]}
+          />
+        </View>
+      ) : null}
 
       {/* Left half arc (180 - 360 deg) */}
-      {degrees > 180 ? (
+      {!isFull && degrees > 180 ? (
         <View
           style={[
             styles.halfClipLeft,

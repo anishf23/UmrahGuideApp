@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../constants/languages';
 import {
   LanguageCode,
@@ -8,6 +15,7 @@ import {
   translate,
   TranslationSchema,
 } from '../i18n';
+import { getString, setString, STORAGE_KEYS } from '../utils/storage';
 
 interface LanguageContextValue {
   language: LanguageCode;
@@ -16,7 +24,10 @@ interface LanguageContextValue {
   strings: TranslationSchema;
   languages: readonly LanguageOption[];
   setLanguage: (code: LanguageCode) => void;
-  t: (key: NestedTranslationKey) => string;
+  t: (
+    key: NestedTranslationKey,
+    params?: Record<string, string | number>,
+  ) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(
@@ -34,6 +45,24 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
 }) => {
   const [language, setLanguageState] = useState<LanguageCode>(initialLanguage);
 
+  useEffect(() => {
+    let mounted = true;
+    const hydrate = async () => {
+      const saved = await getString(STORAGE_KEYS.LANGUAGE);
+      if (
+        mounted &&
+        saved &&
+        SUPPORTED_LANGUAGES.some(item => item.code === saved)
+      ) {
+        setLanguageState(saved as LanguageCode);
+      }
+    };
+    hydrate();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const languageOption = useMemo<LanguageOption>(() => {
     return (
       SUPPORTED_LANGUAGES.find(item => item.code === language) ??
@@ -43,10 +72,14 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
 
   const setLanguage = useCallback((code: LanguageCode) => {
     setLanguageState(code);
+    setString(STORAGE_KEYS.LANGUAGE, code);
   }, []);
 
   const t = useCallback(
-    (key: NestedTranslationKey): string => translate(language, key),
+    (
+      key: NestedTranslationKey,
+      params?: Record<string, string | number>,
+    ): string => translate(language, key, params),
     [language],
   );
 

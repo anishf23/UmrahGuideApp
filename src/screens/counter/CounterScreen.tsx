@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon, AppText } from '../../components';
 import { RADIUS, SHADOWS } from '../../constants/layout';
 import { COUNTER_DUAS } from '../../constants/umrahData';
+import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   formatClockHHMM,
@@ -40,6 +41,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const { t } = useLanguage();
   const { tawaf, sai, addRound, undoRound, resetSet } = useUmrah();
 
   const [mode, setMode] = useState<RitualMode>(initialMode);
@@ -72,10 +74,10 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
 
   const instructionText =
     mode === 'tawaf'
-      ? `Round ${nextRoundNumber}: start at the Black Stone line, Kaaba on your left`
+      ? t('counter.tawafInstruction', { round: nextRoundNumber })
       : nextRoundNumber % 2 === 1
-      ? `Lap ${nextRoundNumber}: start at Safa, walk towards Marwa`
-      : `Lap ${nextRoundNumber}: start at Marwa, walk towards Safa`;
+      ? t('counter.saiSafaToMarwa', { round: nextRoundNumber })
+      : t('counter.saiMarwaToSafa', { round: nextRoundNumber });
 
   const ringBorderColor = isDark ? colors.goldBadgeBackground : '#B8A04A';
 
@@ -109,14 +111,14 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
           color={colors.primary}
           style={styles.title}
         >
-          Counter
+          {t('counter.title')}
         </AppText>
         <AppText
           font="latoRegular"
           size={12.5}
           color={colors.textSecondary}
         >
-          One set is 7 rounds
+          {t('counter.oneSetRounds')}
         </AppText>
       </View>
 
@@ -157,7 +159,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                   size={13.5}
                   color={active ? colors.textOnPrimary : colors.textPrimary}
                 >
-                  {item === 'tawaf' ? 'Tawaf' : 'Saʿi'}
+                  {item === 'tawaf' ? t('counter.tawaf') : t('counter.sai')}
                 </AppText>
               </Pressable>
             );
@@ -177,7 +179,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
         >
           <View style={styles.setHeaderRow}>
             <AppText font="latoBold" size={15} color={colors.textPrimary}>
-              {`Set ${ritual.currentSet}`}
+              {t('counter.setLabel', { n: ritual.currentSet })}
             </AppText>
 
             {completedCount > 0 ? (
@@ -193,8 +195,8 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                   color={colors.goldBadgeText}
                 >
                   {completedCount === 1
-                    ? '1 set completed'
-                    : `${completedCount} sets completed`}
+                    ? t('counter.oneSetCompleted')
+                    : t('counter.manySetsCompleted', { count: completedCount })}
                 </AppText>
               </View>
             ) : null}
@@ -227,7 +229,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
               size={13}
               color={colors.textSecondary}
             >
-              of 7 rounds
+              {t('counter.roundsOf7')}
             </AppText>
           </Pressable>
 
@@ -281,7 +283,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                 size={13}
                 color={colors.textOnPrimary}
               >
-                +  Add one
+                {`+  ${t('counter.addOne')}`}
               </AppText>
             </Pressable>
 
@@ -301,7 +303,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                 size={12.5}
                 color={colors.textPrimary}
               >
-                ↩  Undo
+                {`↩  ${t('counter.undo')}`}
               </AppText>
             </Pressable>
 
@@ -321,7 +323,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                 size={12.5}
                 color={colors.textPrimary}
               >
-                Reset set
+                {t('counter.resetSet')}
               </AppText>
             </Pressable>
           </View>
@@ -334,7 +336,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
           color={colors.primary}
           style={styles.sectionTitle}
         >
-          Completed sets
+          {t('counter.completedSets')}
         </AppText>
 
         <View
@@ -367,7 +369,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
               color={colors.primary}
               style={styles.colTime}
             >
-              Start
+              {t('common.start')}
             </AppText>
             <AppText
               font="latoBold"
@@ -375,7 +377,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
               color={colors.primary}
               style={styles.colTime}
             >
-              End
+              {t('common.end')}
             </AppText>
             <AppText
               font="latoBold"
@@ -383,7 +385,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
               color={colors.primary}
               style={styles.colDur}
             >
-              Time
+              {t('common.time')}
             </AppText>
           </View>
 
@@ -395,7 +397,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
               align="center"
               style={styles.emptyTableText}
             >
-              Complete 7 rounds to log your first set.
+              {t('counter.emptySets')}
             </AppText>
           ) : (
             ritual.completedSets.map(set => (
@@ -543,7 +545,9 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                   size={11.5}
                   color={colors.primary}
                 >
-                  {showMeaning ? 'Hide meaning' : 'Show meaning'}
+                  {showMeaning
+                    ? t('stepDetail.hideMeaning')
+                    : t('stepDetail.showMeaning')}
                 </AppText>
               </Pressable>
             </View>
@@ -602,8 +606,8 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
               style={styles.modalTitle}
             >
               {completedModalMode === 'sai'
-                ? 'Saʿi Completed!'
-                : 'Tawaf Completed!'}
+                ? t('counter.saiCompletedTitle')
+                : t('counter.tawafCompletedTitle')}
             </AppText>
 
             <AppText
@@ -615,11 +619,11 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
             >
               {onReturnToStep
                 ? completedModalMode === 'sai'
-                  ? 'Your 7 laps of Saʿi are completed. Return to the tracker screen to mark Step 7 complete and continue your Umrah.'
-                  : 'Your 7 rounds of Tawaf are completed. Return to the tracker screen to mark Step 4 complete and continue your Umrah.'
+                  ? t('counter.saiCompletedStepMsg')
+                  : t('counter.tawafCompletedStepMsg')
                 : completedModalMode === 'sai'
-                ? 'Alhamdulillah! Your 7 laps of Saʿi are completed.'
-                : 'Alhamdulillah! Your 7 rounds of Tawaf are completed.'}
+                ? t('counter.saiCompletedTabMsg')
+                : t('counter.tawafCompletedTabMsg')}
             </AppText>
 
             {onReturnToStep ? (
@@ -640,7 +644,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                   size={14}
                   color={colors.textOnPrimary}
                 >
-                  Back to tracker
+                  {t('counter.backToTracker')}
                 </AppText>
               </Pressable>
             ) : null}
@@ -671,7 +675,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({
                   onReturnToStep ? colors.textPrimary : colors.textOnPrimary
                 }
               >
-                Start next set
+                {t('counter.startNextSet')}
               </AppText>
             </Pressable>
           </View>

@@ -1,22 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import {
   Image,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
+  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon, AppText } from '../../components';
 import { RADIUS, SHADOWS } from '../../constants/layout';
 import { UMRAH_STEP_DETAILS } from '../../constants/umrahData';
+import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   formatClockHHMM,
   formatDuration,
   RitualMode,
+  UmrahHistoryRecord,
   useUmrah,
 } from '../../context/UmrahContext';
 import {
@@ -32,6 +38,7 @@ export interface StepDetailScreenProps {
   onNavigateStep: (stepId: number) => void;
   onOpenCounter: (mode: RitualMode) => void;
   onViewReport: () => void;
+  onUmrahFinished?: (record: UmrahHistoryRecord) => void;
 }
 
 /**
@@ -50,14 +57,20 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
   onNavigateStep,
   onOpenCounter,
   onViewReport,
+  onUmrahFinished,
 }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const { t } = useLanguage();
   const { steps, startStep, completeStep, setStepPhoto, finishUmrah } = useUmrah();
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [imageOpen, setImageOpen] = useState(false);
   const [uploadSheetOpen, setUploadSheetOpen] = useState(false);
+  const [hajiSheetOpen, setHajiSheetOpen] = useState(false);
+  const [hajiName, setHajiName] = useState('');
+  const [hajiError, setHajiError] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [visibleMeanings, setVisibleMeanings] = useState<Record<number, boolean>>({});
 
   const step =
@@ -82,6 +95,29 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
   useEffect(() => {
     setVisibleMeanings({});
   }, [stepId]);
+
+  useEffect(() => {
+    if (!hajiSheetOpen) {
+      setKeyboardHeight(0);
+      return;
+    }
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, e => {
+      setKeyboardHeight(e.endCoordinates?.height ?? 0);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [hajiSheetOpen]);
 
   useEffect(() => {
     if (!isStarted) {
@@ -141,7 +177,8 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
       return;
     }
     if (isLast) {
-      finishUmrah();
+      setHajiError('');
+      setHajiSheetOpen(true);
     } else {
       const nextStepId = step.id + 1;
       completeStep(step.id);
@@ -150,6 +187,23 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
         startStep(nextStepId);
       }
       onNavigateStep(nextStepId);
+    }
+  };
+
+  const handleConfirmFinishUmrah = () => {
+    const trimmed = hajiName.trim();
+    if (!trimmed) {
+      setHajiError('Please enter Haji name');
+      return;
+    }
+    setHajiError('');
+    setHajiSheetOpen(false);
+    const record = finishUmrah(trimmed);
+    setHajiName('');
+    if (onUmrahFinished) {
+      onUmrahFinished(record);
+    } else {
+      onViewReport();
     }
   };
 
@@ -215,7 +269,10 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
             color={colors.textSecondary}
             style={styles.stepEyebrow}
           >
-            {`Step ${step.id} of ${UMRAH_STEP_DETAILS.length}`}
+            {t('stepDetail.stepOf', {
+              step: step.id,
+              total: UMRAH_STEP_DETAILS.length,
+            })}
           </AppText>
           <AppText
             font="display"
@@ -228,7 +285,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
           </AppText>
         </View>
 
-        {counterMode ? (
+        {counterMode && !isGuideMode ? (
           <Pressable
             onPress={() => onOpenCounter(counterMode)}
             style={({ pressed }) => [
@@ -244,7 +301,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               size={11}
               color={colors.goldBadgeText}
             >
-              Open counter
+              {t('stepDetail.openCounter')}
             </AppText>
           </Pressable>
         ) : null}
@@ -291,7 +348,9 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 size={12.5}
                 color={colors.textOnPrimary}
               >
-                {customPhotoUri ? 'Change picture' : 'Upload picture'}
+                {customPhotoUri
+                  ? t('stepDetail.changePicture')
+                  : t('stepDetail.uploadPicture')}
               </AppText>
             </Pressable>
 
@@ -301,7 +360,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 size={11.5}
                 color={colors.primary}
               >
-                Saved on device
+                {t('common.savedOnDevice')}
               </AppText>
             ) : null}
           </View>
@@ -337,7 +396,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 color={colors.textSecondary}
                 style={styles.timerLabel}
               >
-                Start
+                {t('common.start')}
               </AppText>
               <AppText
                 font="latoBold"
@@ -355,7 +414,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 color={colors.textSecondary}
                 style={styles.timerLabel}
               >
-                End
+                {t('common.end')}
               </AppText>
               <AppText
                 font="latoBold"
@@ -373,7 +432,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 color={colors.textSecondary}
                 style={styles.timerLabel}
               >
-                Duration
+                {t('common.duration')}
               </AppText>
               <AppText
                 font="latoBold"
@@ -412,12 +471,12 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               color={isCompleted ? colors.primary : colors.textOnPrimary}
             >
               {isCompleted
-                ? 'Step completed'
+                ? t('stepDetail.stepCompleted')
                 : isStarted
                   ? isLast
-                    ? 'Finish Umrah'
-                    : 'Complete step'
-                  : 'Start this step'}
+                    ? t('stepDetail.finishUmrah')
+                    : t('stepDetail.completeStep')
+                  : t('stepDetail.startThisStep')}
             </AppText>
           </Pressable>
         </View>
@@ -430,7 +489,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
           color={colors.primary}
           style={styles.sectionTitle}
         >
-          How to do it
+          {t('stepDetail.howToDoIt')}
         </AppText>
         <View
           style={[
@@ -477,7 +536,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               color={colors.primary}
               style={styles.sectionTitle}
             >
-              Duas for this step
+              {t('stepDetail.duasForStep')}
             </AppText>
             {step.duas.map((dua, index) => {
               const showMeaning = Boolean(visibleMeanings[index]);
@@ -566,7 +625,9 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                       size={11.5}
                       color={colors.primary}
                     >
-                      {showMeaning ? 'Hide meaning' : 'Show meaning'}
+                      {showMeaning
+                        ? t('stepDetail.hideMeaning')
+                        : t('stepDetail.showMeaning')}
                     </AppText>
                   </Pressable>
                 </View>
@@ -623,7 +684,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               ]}
             >
               <AppText font="latoSemibold" size={13} color={colors.textPrimary}>
-                ‹  Previous
+                {`‹  ${t('common.previous')}`}
               </AppText>
             </Pressable>
           ) : (
@@ -643,7 +704,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               ]}
             >
               <AppText font="latoBold" size={13} color={colors.primary}>
-                Next  ›
+                {`${t('common.next')}  ›`}
               </AppText>
             </Pressable>
           ) : isLast && isCompleted && !hideViewReport ? (
@@ -664,7 +725,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 size={13}
                 color={colors.textOnPrimary}
               >
-                View report  ›
+                {`${t('stepDetail.viewReport')}  ›`}
               </AppText>
             </Pressable>
           ) : (
@@ -709,7 +770,9 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               color={colors.primary}
               style={styles.sheetTitle}
             >
-              {customPhotoUri ? 'Update picture' : 'Upload picture'}
+              {customPhotoUri
+                ? t('stepDetail.updatePicture')
+                : t('stepDetail.uploadPicture')}
             </AppText>
             <AppText
               font="latoRegular"
@@ -742,14 +805,14 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               </View>
               <View style={styles.sheetOptionText}>
                 <AppText font="latoBold" size={14} color={colors.textPrimary}>
-                  Take photo
+                  {t('stepDetail.takePhoto')}
                 </AppText>
                 <AppText
                   font="latoRegular"
                   size={11.5}
                   color={colors.textSecondary}
                 >
-                  Capture a new picture with camera
+                  {t('stepDetail.takePhotoDesc')}
                 </AppText>
               </View>
             </Pressable>
@@ -780,14 +843,14 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
               </View>
               <View style={styles.sheetOptionText}>
                 <AppText font="latoBold" size={14} color={colors.textPrimary}>
-                  Choose from gallery
+                  {t('stepDetail.chooseGallery')}
                 </AppText>
                 <AppText
                   font="latoRegular"
                   size={11.5}
                   color={colors.textSecondary}
                 >
-                  Select an existing photo from device
+                  {t('stepDetail.chooseGalleryDesc')}
                 </AppText>
               </View>
             </Pressable>
@@ -810,14 +873,14 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 </View>
                 <View style={styles.sheetOptionText}>
                   <AppText font="latoBold" size={14} color="#C81E1E">
-                    Remove photo
+                    {t('stepDetail.removePhoto')}
                   </AppText>
                   <AppText
                     font="latoRegular"
                     size={11.5}
                     color={colors.textSecondary}
                   >
-                    Restore the default step image
+                    {t('stepDetail.removePhotoDesc')}
                   </AppText>
                 </View>
               </Pressable>
@@ -839,11 +902,157 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
                 size={13.5}
                 color={colors.textPrimary}
               >
-                Cancel
+                {t('common.cancel')}
               </AppText>
             </Pressable>
           </View>
         </View>
+      </Modal>
+
+      {/* Custom Bottom Sheet Modal for Haji Name on Finish Umrah */}
+      <Modal
+        visible={hajiSheetOpen}
+        transparent
+        statusBarTranslucent
+        animationType="slide"
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setHajiSheetOpen(false);
+        }}
+      >
+        <KeyboardAvoidingView
+          style={[
+            styles.sheetBackdrop,
+            Platform.OS === 'android' && keyboardHeight > 0
+              ? { paddingBottom: keyboardHeight }
+              : null,
+          ]}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => {
+              Keyboard.dismiss();
+              setHajiSheetOpen(false);
+            }}
+          />
+          <View
+            style={[
+              styles.sheetContainer,
+              SHADOWS.soft,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                paddingBottom:
+                  keyboardHeight > 0
+                    ? hp(1.8)
+                    : Math.max(insets.bottom, hp(2)) + hp(1),
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.sheetHandle,
+                { backgroundColor: colors.border },
+              ]}
+            />
+
+            <AppText
+              font="display"
+              size={24}
+              color={colors.primary}
+              style={styles.sheetTitle}
+            >
+              {t('stepDetail.finishUmrah')}
+            </AppText>
+            <AppText
+              font="latoRegular"
+              size={12.5}
+              color={colors.textSecondary}
+              style={styles.sheetSubtitle}
+            >
+              Enter the Haji name to display on your Umrah report and PDF.
+            </AppText>
+
+            <TextInput
+              value={hajiName}
+              onChangeText={value => {
+                setHajiName(value);
+                if (hajiError) {
+                  setHajiError('');
+                }
+              }}
+              placeholder="Enter Haji name"
+              placeholderTextColor={colors.textSecondary}
+              autoFocus
+              returnKeyType="done"
+              onSubmitEditing={handleConfirmFinishUmrah}
+              style={[
+                styles.hajiInput,
+                {
+                  color: colors.textPrimary,
+                  backgroundColor: colors.backgroundSubtle,
+                  borderColor: hajiError ? '#C81E1E' : colors.border,
+                },
+              ]}
+            />
+
+            {hajiError ? (
+              <AppText
+                font="latoMedium"
+                size={11.5}
+                color="#C81E1E"
+                style={styles.hajiErrorText}
+              >
+                {hajiError}
+              </AppText>
+            ) : null}
+
+            <Pressable
+              onPress={handleConfirmFinishUmrah}
+              style={({ pressed }) => [
+                styles.hajiSubmitBtn,
+                {
+                  backgroundColor: isDark ? colors.primary : colors.primaryDark,
+                  opacity: pressed ? 0.86 : 1,
+                },
+              ]}
+            >
+              <AppIcon
+                name="checkCircle"
+                color={colors.textOnPrimary}
+                size={wp(4.4)}
+              />
+              <AppText
+                font="latoBold"
+                size={14}
+                color={colors.textOnPrimary}
+              >
+                Complete &amp; View Report
+              </AppText>
+            </Pressable>
+
+            <Pressable
+              onPress={() => setHajiSheetOpen(false)}
+              style={({ pressed }) => [
+                styles.sheetCancelBtn,
+                {
+                  borderColor: colors.border,
+                  backgroundColor: colors.surface,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <AppText
+                font="latoSemibold"
+                size={13.5}
+                color={colors.textPrimary}
+              >
+                {t('common.cancel')}
+              </AppText>
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Enlarged Photo Modal */}
@@ -871,7 +1080,7 @@ export const StepDetailScreen: React.FC<StepDetailScreenProps> = ({
             ]}
           >
             <AppText font="latoBold" size={13} color={colors.primary}>
-              Close
+              {t('common.close')}
             </AppText>
           </Pressable>
         </View>
@@ -1156,5 +1365,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: hp(0.8),
+  },
+  hajiInput: {
+    height: hp(6),
+    minHeight: 48,
+    borderRadius: wp(3.2),
+    borderWidth: 1,
+    paddingHorizontal: wp(4),
+    fontFamily: 'Lato-Medium',
+    fontSize: RFValue(14.5),
+    marginBottom: hp(1),
+  },
+  hajiErrorText: {
+    marginBottom: hp(1),
+    paddingHorizontal: wp(1),
+  },
+  hajiSubmitBtn: {
+    flexDirection: 'row',
+    gap: wp(2),
+    height: hp(5.6),
+    minHeight: 46,
+    borderRadius: RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: hp(0.6),
+    marginBottom: hp(0.4),
   },
 });
